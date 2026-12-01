@@ -86,6 +86,32 @@ Dependencies: `pandas`, `yfinance`, `matplotlib`, `scipy`.
 - Backtest the Phase 3 multi-strategy weights out-of-sample (fit on an earlier period, evaluate on a later, unseen period).
 - Compare performance across two distinct sub-periods (e.g., pre- and post-2020) at each phase to test how stable conclusions are across market regimes.
 
+### Phase 3 out-of-sample backtest
+
+Run from the repository root using the checked-in daily strategy returns and adjusted stock prices.
+
+```powershell
+python -m src.out_of_sample
+```
+
+The default split fits on October 9, 2017 through October 5, 2021 (1,005 trading days)
+and evaluates on October 6, 2021 through October 5, 2026 (1,254 trading days). The strategy
+matrix starts after the 252-day warm-up, leaving roughly four years for fitting and five
+years for evaluation through the latest shared trading date. Use `--test-start YYYY-MM-DD`
+to change the first date eligible for the holdout.
+
+The fit period determines the long-only minimum-variance and maximum-Sharpe strategy weights,
+the maximum-Sharpe raw-stock weights, and the best single strategy by Sharpe. All portfolios
+use fixed target weights with daily rebalancing and no additional allocation-level costs.
+The comparison also includes equal-weighted strategies, QQQ, and two sampled max-Sharpe
+portfolios. Each sampled portfolio uses the allocation with the highest fit-period Sharpe among
+the 5,000 seeded draws for its frontier cloud (Phase 2 raw assets and Phase 3 strategies).
+Sharpe follows the frontier convention of annualized mean return minus the period's average
+FRED rate, divided by annualized volatility. The holdout rate is used only for scoring.
+
+The script writes fit and holdout metrics, fitted weights, and the holdout equity curve as CSVs
+and a PNG under `results/out_of_sample/`.
+
 ## Expected Outcomes
 
 - **Final report** (8-10 pages) covering methodology and results for all three phases and a clearly stated answer to the Phase 3 integration question.
