@@ -9,6 +9,9 @@ DATA_PATH = "data/combined_adj_close.csv"
 RF_PATH = "data/DGS3MO.csv"
 RF_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO"
 TRADING_DAYS = 252
+# Momentum needs 252 days of history before it can trade, so every result (stocks and
+# strategies alike) is measured from this row onward to keep them on the same period.
+WARMUP_ROWS = 252
 
 
 # ---------------------------------------------------------------------------

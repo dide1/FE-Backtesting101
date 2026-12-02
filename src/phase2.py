@@ -6,7 +6,7 @@ import os
 
 import pandas as pd
 
-from src.engine import (DATA_PATH, annualized_return, annualized_volatility,
+from src.engine import (DATA_PATH, WARMUP_ROWS, annualized_return, annualized_volatility,
                         load_risk_free_rate, sharpe_ratio)
 
 # Settings
@@ -14,8 +14,8 @@ OUTPUT_DIR = "results"
 
 
 def load_prices():
-    """Adjusted close for every ticker, one column each."""
-    return pd.read_csv(DATA_PATH, index_col="Date", parse_dates=True).dropna()
+    """Adjusted close for every ticker, one column each, starting after the warm-up period."""
+    return pd.read_csv(DATA_PATH, index_col="Date", parse_dates=True).dropna().iloc[WARMUP_ROWS:]
 
 
 def asset_stats(prices, rf=None):

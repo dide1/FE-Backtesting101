@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 import pandas as pd
 
-from src.engine import evaluate, load_risk_free_rate, run_backtest
+from src.engine import WARMUP_ROWS, evaluate, load_risk_free_rate, run_backtest
 
 # Settings
 TICKERS = ["QQQ", "AAPL", "AMZN", "TSLA", "JPM", "AMGN", "XOM", "MCD"]
@@ -39,6 +39,8 @@ def run_all(tickers, strategies):
     """Backtest every ticker/strategy pair.
 
     Returns the results table (one row per pair) and a dict of equity curves keyed by (ticker, strategy).
+    The backtest runs on the full history, but the table's metrics skip the warm-up period so every
+    strategy is measured over the same dates. The equity curves are returned in full.
     """
     rf = load_risk_free_rate()
     rows = []
@@ -48,7 +50,7 @@ def run_all(tickers, strategies):
             print(f"Running {strategy} on {ticker}...")
             result = run_backtest(ticker, strategy)
             curves[(ticker, strategy)] = result["Equity"]
-            rows.append({"Ticker": ticker, "Strategy": strategy, **evaluate(result, rf)})
+            rows.append({"Ticker": ticker, "Strategy": strategy, **evaluate(result.iloc[WARMUP_ROWS:], rf)})
     return pd.DataFrame(rows), curves
 
 

@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from src.engine import TRADING_DAYS, align_rate, load_risk_free_rate
+from src.engine import TRADING_DAYS, WARMUP_ROWS, align_rate, load_risk_free_rate
 
 # Settings
 PRICE_PATH = "data/combined_adj_close.csv"
@@ -27,9 +27,11 @@ def load_stats(path=PRICE_PATH, is_returns=False):
     """Annualized expected return (per asset), covariance matrix and the trading dates used.
 
     The file holds daily prices by default, or daily returns if is_returns=True.
+    Prices skip the warm-up period so they cover the same dates as the strategy returns,
+    which already have it removed.
     """
-    table = pd.read_csv(path, index_col=0, parse_dates=True)
-    daily = table.dropna() if is_returns else table.pct_change().dropna()
+    table = pd.read_csv(path, index_col=0, parse_dates=True).dropna()
+    daily = table if is_returns else table.iloc[WARMUP_ROWS:].pct_change().dropna()
     return daily.mean() * TRADING_DAYS, daily.cov() * TRADING_DAYS, daily.index
 
 

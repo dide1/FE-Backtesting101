@@ -10,6 +10,8 @@ matplotlib.use("Agg")  # save charts to files without opening a window
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from src.engine import WARMUP_ROWS
+
 # Settings
 PRICE_PATH = "data/combined_adj_close.csv"
 STRATEGY_RETURNS_PATH = "data/strategy_returns.csv"
@@ -17,8 +19,8 @@ OUTPUT_DIR = "results"
 
 
 def correlation_from_prices(path):
-    """Correlation of daily returns, starting from a table of prices."""
-    prices = pd.read_csv(path, index_col=0, parse_dates=True).sort_index()
+    """Correlation of daily returns, starting from a table of prices (warm-up period skipped)."""
+    prices = pd.read_csv(path, index_col=0, parse_dates=True).sort_index().dropna().iloc[WARMUP_ROWS:]
     returns = prices.pct_change(fill_method=None).dropna(how="any")
     return returns.corr()
 

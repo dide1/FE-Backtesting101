@@ -4,11 +4,11 @@
 # Imports
 import pandas as pd
 
+from src.engine import WARMUP_ROWS
 from src.results import TICKERS, find_strategies, run_all
 
 # Settings
 OUTPUT_PATH = "data/strategy_returns.csv"
-WARMUP_ROWS = 252  # momentum needs 252 days of history before it can trade
 
 
 def build_strategy_returns(tickers, strategies):
