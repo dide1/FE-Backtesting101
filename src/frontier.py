@@ -47,12 +47,14 @@ def portfolio_stats(weights, mu, cov):
     return ret, vol
 
 
-def random_portfolios(mu, cov, n=NUM_PORTFOLIOS, seed=SEED):
-    """Random long-only portfolios: non-negative weights that sum to 1."""
+def random_portfolios(mu, cov, n=NUM_PORTFOLIOS, seed=SEED, *, return_weights=False):
+    """Return simulated annual returns, volatilities and, optionally, the sampled weights."""
     rng = np.random.default_rng(seed)
     weights = rng.dirichlet(np.ones(len(mu)), size=n)  # each row sums to 1
     rets = weights @ mu.values
     vols = np.sqrt(np.einsum("ij,jk,ik->i", weights, cov.values, weights))
+    if return_weights:
+        return rets, vols, weights
     return rets, vols
 
 
